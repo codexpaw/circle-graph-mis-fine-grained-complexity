@@ -1,0 +1,6 @@
+name = "CircleGraphMIS"
+version = "0.1.0"
+defaultTargets = ["CF1399F"]
+
+[[lean_lib]]
+name = "CF1399F"

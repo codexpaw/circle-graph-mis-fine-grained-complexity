@@ -1,0 +1,32 @@
+{
+  "title": "From Directed Fixed-Length Cycles to Independent Set in Circle Graphs",
+  "creators": [
+    {
+      "name": "Circle Graph MIS Research Project"
+    }
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "version": "1.0.0",
+  "description": "<p>A linear-size gap-one reduction from ordered DAG reachability to unweighted circle-graph maximum independent set, verified end to end on integer endpoints in Lean 4. Colored rounds give a conditional lower bound under the directed fixed-length cycle hypothesis. The English preprint is CC BY 4.0; the accompanying Lean/Python code is MIT. See LICENSES.md.</p>",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "circle graphs",
+    "maximum independent set",
+    "interval-overlap graphs",
+    "directed k-Cycle",
+    "DAG reachability",
+    "fine-grained complexity",
+    "Lean 4",
+    "formal verification",
+    "Codeforces 1399F",
+    "Yet Another Segments Subset"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}

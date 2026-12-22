@@ -1,0 +1,411 @@
+% SPDX-License-Identifier: CC-BY-4.0
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{HTML}{16365A}
+\definecolor{arcgreen}{HTML}{206D65}
+\definecolor{selectorviolet}{HTML}{694B83}
+\hypersetup{pdftitle={From Directed Fixed-Length Cycles to Independent Set in Circle Graphs},
+  pdfauthor={Circle Graph MIS Research Project},
+  pdfsubject={A linear-size gap-one reduction with Lean 4 verification},
+  pdfkeywords={circle graphs, maximum independent set, directed k-Cycle, fine-grained complexity, DAG reachability, Codeforces 1399F, Lean 4},
+  colorlinks=true,linkcolor=navy,citecolor=navy,urlcolor=arcgreen}
+\setlength{\emergencystretch}{1.6em}
+\urlstyle{same}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{hypothesis}{Hypothesis}
+\newcommand{\chosen}{\mathcal{S}}
+\newcommand{\Opt}{\alpha}
+\newcommand{\repo}{https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity}
+\input{paper-metadata.tex}
+\title{\textbf{From Directed Fixed-Length Cycles\\ to Independent Set in Circle Graphs}}
+\author{Circle Graph MIS Research Project\\[-.15em]
+\small \href{https://github.com/codexpaw}{\texttt{codexpaw}}}
+\date{23 December 2026\\[-.1em]\small Research preprint}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give a linear-size reduction from the disjunction of reachability queries in an
+ordered directed acyclic graph to maximum independent set in an unweighted circle
+graph. For an input with \(n\) vertices, \(m\) edges, and \(q\) queries, the
+construction uses \(2n+m+8q\) chords with distinct endpoints. It supplies an
+independent set of \(n+2q\) anchors; the optimum exceeds that size by exactly one
+if and only if a query is reachable. An independent set attaining the larger
+value certifies an original path. A port expansion makes the supplied set
+maximal and bounds its cross-incidence with the remaining chords by five per
+anchor and two per nonanchor. Colored rounds of directed fixed-length cycle
+detection fit the reduction. Consequently, a truly subquadratic exact
+circle-graph independent-set algorithm would refute the directed
+\(k\)-Cycle Hypothesis. The construction, threshold, witnesses, and incidence
+bounds are verified on integer endpoint representations in Lean~4.
+\end{abstract}
+
+\noindent\textbf{Keywords:} circle graphs, interval-overlap graphs, maximum independent
+set, directed \(k\)-Cycle, DAG reachability, fine-grained complexity,
+Codeforces 1399F, Lean~4.
+
+\section{Introduction and model}
+Maximum independent set in a circle graph asks for as many pairwise
+nonintersecting chords as possible. With the chord representation given, the
+output-sensitive algorithm of Nash and Gregg~\cite{nashgregg} runs in
+\(O(N\min\{d,\alpha\})\) time, where \(N\) is the number of chords,
+\(d\) is the representation's density, and \(\alpha\) is the optimum.
+This remains quadratic in the worst case; Nash~\cite{nash2026} uses this
+baseline in the same chord model. The noncrossing subset problem in
+\emph{Yet Another Segments Subset} (Codeforces 1399F)~\cite{cf} contains the
+distinct-endpoint model as a special case.
+
+A chord is specified by its two endpoints in a cyclic sequence. Choose a cut
+away from the endpoints and represent a chord by an ordered pair \((l,r)\)
+with \(l<r\). All \(2N\) endpoint positions are distinct. Two chords cross
+exactly when their endpoints alternate:
+\[
+l<l'<r<r'
+\quad \text{or} \quad
+l'<l<r'<r.
+\]
+The input is this endpoint representation. It need not enumerate the crossing
+edges of the graph. We write \(\Opt(G)\) for the maximum cardinality of an
+independent set of a chord instance \(G\).
+
+Our reduction represents a single bit: can at least one designated ordered
+vertex pair in a DAG be joined by a directed path? A designated pair \((u,v)\)
+may have \(u=v\), in which case the empty path qualifies; repeated pairs also
+qualify as inputs. The vertex order is part of the input and is topological.
+The construction charges a chosen chord to a unique quota and uses a pair of
+nested selectors to license the only possible surplus. An independent set
+with this surplus then has to support an entire directed path.
+
+\begin{theorem}[Gap-one reduction]\label{thm:gap}
+Given an ordered DAG with \(n\) vertices and \(m\) edges and a list of \(q\)
+queries, a word-RAM algorithm constructs a chord instance \(G\) and an
+independent set \(\chosen\) in \(O(n+m+q)\) time and space, with
+\[
+   |G|=2n+m+8q,\qquad |\chosen|=n+2q,\qquad
+   \Opt(G)=|\chosen|+\mathbf{1}\{\text{at least one query is reachable}\}.
+\]
+An independent set of size \(|\chosen|+1\) yields a reachable query and an
+original witness path in linear time. A query and an original witness path
+yield such a set in linear time.
+\end{theorem}
+
+\begin{theorem}[Supplied maximal set with bounded cross-incidence]\label{thm:ports}
+The gap-one property of Theorem~\ref{thm:gap} has a variant with at most
+\(3n+7m+14q\) chords. Its supplied independent set is maximal. Each of its
+anchors crosses at most five nonanchors, and each nonanchor crosses at most two
+anchors.
+\end{theorem}
+
+\section{The compact chord construction}\label{sec:construct}
+For query \(j\), add a private source \(s_j\) and sink \(t_j\), and true arcs
+\(s_j\to u_j\) and \(v_j\to t_j\). Order the sources by increasing \(j\),
+then the original vertices in the given order, then the sinks by increasing
+\(j\). There are \(M=n+2q\) vertex blocks. The augmenting arcs ensure that
+a route from \(s_j\) to \(t_j\) corresponds precisely to a path from
+\(u_j\) to \(v_j\).
+
+\paragraph{Endpoints.}
+Block \(x\) has an anchor \(A_x\) with ends at its two boundaries, and a tail
+\(Z_x\) from an interior position to a distinct final position beyond all
+blocks. A true arc \(x\to y\) has its left end in block \(x\) and its right end
+in block \(y\). Order the true in-ends of each block by any fixed total order,
+such as arc index. Order true out-ends in the same order as the corresponding
+true right ends in the final layout. The two selectors of group \(j\) start
+in \(s_j\) and end in \(t_j\). Their starts are outer then inner; their ends
+are inner then outer. The order within each anchor's ends is:
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Block & Positions in increasing endpoint order \\
+\midrule
+Original vertex & True in-ends, true out-ends, tail start \\
+Source \(s_j\)  & Selector starts, true out-ends, tail start \\
+Sink \(t_j\)    & True in-ends, tail start, selector ends \\
+\bottomrule
+\end{tabular}
+\end{center}
+Every slot gets its own endpoint label. For a linear-time numbering,
+first bucket the in-ends by destination block. Traverse the buckets in block
+order and append the index of each encountered arc to its source bucket.
+The latter lists supply the required out-end order. A last pass numbers
+the positions consecutively, then numbers the tail ends. The output has
+\(M\) anchors, \(M\) tails, \(m+2q\) true chords, and \(2q\) selectors.
+The \(M\) disjoint block anchors form \(\chosen\).
+
+\begin{figure}[t]
+\centering
+\begingroup
+\setlength{\unitlength}{0.030in}
+\begin{picture}(192,64)
+  \color{navy}
+  \put(7,10){\line(1,0){178}}
+  \put(8,10){\line(0,1){4}}\put(37,10){\line(0,1){4}}
+  \put(50,10){\line(0,1){4}}\put(84,10){\line(0,1){4}}
+  \put(99,10){\line(0,1){4}}\put(134,10){\line(0,1){4}}
+  \put(145,10){\line(0,1){4}}\put(185,10){\line(0,1){4}}
+  \put(22,2){\makebox(0,0){\(s_j\)}}
+  \put(67,2){\makebox(0,0){\(u_j\)}}
+  \put(116,2){\makebox(0,0){\(v_j\)}}
+  \put(166,2){\makebox(0,0){\(t_j\)}}
+  \color{selectorviolet}
+  \qbezier(12,10)(96,108)(178,10)
+  \qbezier(17,10)(96,91)(172,10)
+  \color{arcgreen}
+  \qbezier(27,10)(42,39)(56,10)
+  \qbezier(72,10)(90,39)(107,10)
+  \qbezier(121,10)(138,39)(153,10)
+\end{picture}
+\endgroup
+\caption{An endpoint-order drawing for a one-edge witness \(u_j\to v_j\).
+The four pairs of ticks mark the anchor ends. The three lower arcs are the
+true path chords; the two enclosing arcs are the selectors. Tails and
+irrelevant chords are omitted. Intersections are defined by endpoint
+alternation, independent of the schematic arc heights.}
+\label{fig:example}
+\end{figure}
+
+\section{Proof of the exact threshold}\label{sec:proof}
+\paragraph{Quotas.}
+Charge anchors, tails, and true chords to their source block. Outside the
+sinks, the chords in one quota pairwise cross. Indeed, their true out-ends
+have the same order as their true right ends, and all those out-ends lie
+before any of the true right ends. The tail starts after the true out-ends
+and ends after every true right end. Each of these chords crosses its own
+anchor. Charge both selectors of group \(j\) to \(t_j\). The quota at \(t_j\)
+contains its anchor and tail and the two selectors. The anchor and tail
+cross; each also crosses each selector. Thus taking two from the quota
+requires taking the two nested selectors. Different selector groups
+pairwise cross, since \(s_j<s_i<t_j<t_i\) for \(j<i\). At most one quota
+takes two, so every independent set has size at most \(M+1\).
+
+\paragraph{Decoding a path.}
+An independent set of size \(M+1\) contains both selectors of exactly one group
+\(j\), and it fills every other quota. At \(s_j\), the selected selector blocks
+the anchor and tail; therefore the full quota supplies a true arc. Any true
+chord starting inside the selected selector cannot end beyond \(t_j\):
+that would alternate. If it ends at an intermediate vertex block \(x\),
+it crosses \(A_x\), and \(Z_x\) crosses the selector. If \(x=t_i\) for
+\(i\ne j\), its two selectors also cross the selected group, so its quota
+could not be full. Thus \(x\) is an ordinary vertex and its full quota
+supplies a true arc. Repeating this step strictly increases
+the block index, stays below or at \(t_j\), and ends at \(t_j\).
+The path begins and ends with the true arcs designated for \(j\); removing
+these leaves an original witness path. To extract it, scan the selected
+identifiers, store each selected true arc by its source, and follow the
+chain. The tables and walk are linear in the output size.
+
+\paragraph{Encoding a path.}
+A true path of length \(\ell\) from \(s_j\) to \(t_j\) visits \(\ell+1\) blocks.
+Take the \(\ell\) true path chords, both selectors of group \(j\), and every
+anchor of an unvisited block. Consecutive true chords satisfy arrival
+before departure in their shared block and do not cross; nonconsecutive
+ones lie in disjoint ranges. Each true path chord lies inside both selectors.
+A path chord crosses only its own endpoint anchors, because every other
+anchor lies in a separate block or wholly between its endpoints. The two
+selectors meet only their two block anchors. The independent set has size
+\(M-(\ell+1)+\ell+2=M+1\). Both witness constructions and the baseline set
+now give Theorem~\ref{thm:gap}.
+
+\paragraph{Private-anchor variant.}
+For the original version of the gadget, insert a private anchor around the
+two selector starts inside each \(s_j\) and move the tail start of \(t_j\)
+after both selector ends. The private anchor and its two selectors form an
+extra quota. The baseline and number of chords become \(n+3q\) and
+\(2n+m+9q\), respectively. At the higher threshold all main quotas are full
+and one private quota takes both selectors. The preceding walk again follows
+true arcs to the corresponding sink. Conversely, replace the path's main
+anchors and the selected private anchor by the path chords, the two
+selectors, and the sink's tail; this again increases the baseline by one.
+The two layouts use the same endpoint and witness conventions.
+
+\section{Port splitting and supplied anchors}\label{sec:ports}
+Replace each original vertex by an ordered directed chain: incoming ports,
+a central vertex, and outgoing ports. Reserve a separate incoming port for
+each original incoming arc and each query beginning at the vertex. Reserve
+an outgoing port for each outgoing arc and each query ending there. Route
+each original arc between its own two ports. A query now starts at its
+reserved entry port and ends at its reserved exit port. Every entry reaches
+every exit in the same chain, so each original path lifts to a split path.
+Contracting a split path's chain edges recovers an original path. This
+preserves empty-path queries as reachable pairs.
+
+There are \(P=n+2(m+q)\) split vertices and at most \(P+m\) split edges.
+Buckets of arcs and demands suffice to build the chains and their global
+topological order in linear time. After adding the two designated
+augmentation arcs for each query, each ordinary block has at most two
+true entries and two true exits: a port has at most one chain incidence
+in either direction and one designated external incidence. Its anchor
+crosses those at most four true chords and its tail. A dedicated source
+or sink anchor crosses at most one true chord, its tail, and two selectors.
+A true chord crosses only its two endpoint anchors, a selector only its
+two designated endpoint anchors, and a tail only its own. In particular
+every nonanchor crosses at least one anchor. The anchors form a maximal
+independent set with incidence degrees at most \(5\) and \(2\), as stated
+in Theorem~\ref{thm:ports}. Substitution into Theorem~\ref{thm:gap} gives
+\(2P+(P+m)+8q=3n+7m+14q\) as a chord bound. The degree bounds refer to
+cross-incidence with anchors; the nonanchors can induce a dense graph.
+
+\section{Directed fixed-length cycle detection}\label{sec:cycle}
+Let \(k\ge 3\) be fixed. Label each vertex with a color in
+\(\{0,\ldots,k-1\}\). Retain only edges from \(i\) to \(i+1\bmod k\).
+Keep the nonwrapping edges as a DAG ordered by color, and reverse every edge
+from the last color to the first to obtain a query. A path satisfying one
+of these queries uses one vertex of each color. Together with its designated
+wrap edge it is a simple directed \(k\)-cycle. Conversely, a cycle whose
+vertices follow the cyclic color order satisfies its wrap edge's query.
+This statement also applies after the port expansion of Section~\ref{sec:ports}.
+
+Use color-coding~\cite{ayz} and color permutations, or a deterministic
+perfect hash family~\cite{alongutner} and the same permutations to ensure
+that some round aligns any particular simple \(k\)-cycle. At fixed \(k\),
+the deterministic family and all permutations cost only a polylogarithmic
+overhead in the graph size. Deleting isolated vertices leaves at most twice
+as many vertices as arcs. Thus a graph with \(m\) arcs yields
+\(O(m)\) chords per round and at most
+\[
+     \widetilde O_k\!\bigl(m+T(O(m))\bigr)
+\]
+total time using a maximum independent-set algorithm with time bound \(T\).
+
+\begin{hypothesis}[Directed \(k\)-Cycle, weak form]\label{hyp:cycle}
+For every \(\eta>0\), some fixed \(k\) has no \(O_k(m^{2-\eta})\)-time
+bounded-error randomized word-RAM algorithm for deciding whether a directed graph with \(m\) arcs contains a
+simple cycle of exactly length \(k\).
+\end{hypothesis}
+This is the consequence of the directed \(k\)-Cycle conjecture used in
+the dynamic graph literature~\cite[\S\S\,2 and 3.5]{ancona}. The cited
+hypothesis is phrased for finding a cycle. From a positive aligned round,
+a decision oracle finds a cycle via binary search over vertices of each
+color: restrict one color to half of its candidates and retain a half with
+a positive answer, until each color has one vertex. This takes
+\(O_k(\log m)\) calls; standard error amplification preserves a fixed
+polynomial speedup in the randomized case.
+\begin{corollary}
+Under Hypothesis~\ref{hyp:cycle}, circle-graph maximum independent set
+has no exact \(O(N^{2-\epsilon})\)-time algorithm for any constant
+\(\epsilon>0\), even on the instances of Theorem~\ref{thm:ports}.
+\end{corollary}
+\begin{proof}
+An assumed \(\epsilon\)-saving chord algorithm yields, for every fixed
+\(k\), a directed cycle algorithm with, for example, a saving
+\(\eta=\min(\epsilon,1)/2>0\), absorbing the polylogarithmic factors.
+It suffices to compare the independent-set cardinality with the supplied
+anchor count; recovery of a cycle can instead use the path decoder and
+the original wrap edge.
+\end{proof}
+The implication concerns exact length and exact optimization. The
+hypothesis models the complexity of simple directed cycles, not the
+linear-time test for the presence of an unrestricted directed cycle.
+
+\section{Related reductions and current context}
+The chord graph is an interval-overlap graph after a cut, rather than the
+intersection graph of closed intervals. Existing lower bounds for broader
+geometric representations, including grounded strings, need not restrict
+to chords~\cite[Sections 1 and 6]{bose}. Maximum clique in a circle graph
+and maximum independent set have different algorithmic baselines.
+
+One alternative encodes permitted noncrossing pairings in a word as a
+circle graph. At a position with shared endpoints, ordering starts and then
+ends, each in increasing opposite-end order, forces every formerly
+incident pair to cross while preserving crossings between disjoint pairs.
+This yields up to quadratically many chords per word and can carry the
+pairing-to-clique implications of Chang's reduction~\cite{chang}.
+Williams and Zamir~\cite{wz} refuted the general \(k\)-Clique Hypothesis
+in November 2026, and Fischer~\cite{fischer} refuted the Hyperclique
+Hypothesis. The direct reduction here uses the independent directed
+fixed-length condition and does not pass through either assumption.
+Pairing also admits monotone min-plus speedups~\cite{jin}; their arithmetic
+matrix-multiplication exponent is not a parameter of this reduction.
+
+Our comparison searched academic references and citations, public problem
+archives, source repositories, and 2026 AI research indices through
+23 December 2026. We found no previous linear-size gap-one reduction in
+the distinct-endpoint model or a uniform sparse directed \(k\)-Cycle
+speedup that refutes Hypothesis~\ref{hyp:cycle}. The theorem and its
+complexity implication are stated independently of those literature checks.
+
+\section{Mechanization and reproducibility}
+Lean~4.37.1 checks the combinatorial proof from finite input arrays to
+distinct integer endpoints. The main entry points are:
+\begin{center}\small
+\begin{tabular}{@{}p{.47\linewidth}p{.46\linewidth}@{}}
+\toprule
+Lean declaration & Mathematical guarantee \\
+\midrule
+\texttt{Input.endpointNat\_injective} &
+  Each valid chord end has its own integer position. \\
+\texttt{exact\_maximum\_yes}, \texttt{exact\_maximum\_no} &
+  Exact cardinality in both cases, for both layouts. \\
+\texttt{numeric\_decode}, \texttt{exact\_threshold} &
+  A large set yields an original trace; reachable queries give a large set. \\
+\texttt{simple\_cycle\_iff\_split\_threshold} &
+  Simple cycle iff an actual colored round, with port splitting, has a large set. \\
+\texttt{round\_split\_size\_bound} and the anchor theorems &
+  Linear size, independent maximal anchor set and the \(5/2\) incidence bounds. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The main declarations use only the standard Lean axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+The repository also provides Python code for endpoint construction,
+path extraction and small-instance testing with an exact interval oracle.
+The word-RAM implementation analysis and the perfect-hash family are given
+by the arguments and references above; the checked Lean statements cover
+the exact geometry, witness correctness, and size bounds.
+
+\paragraph{Artifact.}
+\href{\repo}{Source, Lean development, and replay instructions}.
+\PaperArchive
+
+\paragraph{Acknowledgments and disclosure.}
+The project used OpenAI Codex, including Astra, to assist with algorithmic
+exploration, implementation, Lean proofs, and manuscript preparation.
+This is a research preprint and has not been peer reviewed.
+
+\begin{thebibliography}{99}\small
+\bibitem{alongutner} N.~Alon and S.~Gutner.
+  Balanced Families of Perfect Hash Functions and Their Applications.
+  \href{https://arxiv.org/abs/0805.4300}{arXiv:0805.4300}, 2008.
+\bibitem{ayz} N.~Alon, R.~Yuster, and U.~Zwick.
+  Color-Coding. \emph{J. ACM}, 42(4):844--856, 1995.
+  \href{https://doi.org/10.1145/210332.210337}{DOI}.
+\bibitem{ancona} B.~Ancona, M.~Henzinger, L.~Roditty, V.~Vassilevska Williams,
+  and N.~Wein. Algorithms and Hardness for Diameter in Dynamic Graphs.
+  \emph{ICALP}, 2019. \href{https://doi.org/10.4230/LIPIcs.ICALP.2019.13}{DOI};
+  \href{https://people.csail.mit.edu/virgi/dyndiam.pdf}{author manuscript}.
+\bibitem{bose} P.~Bose, P.~Carmi, J.~M.~Keil, A.~Maheshwari, S.~Mehrabi,
+  D.~Mondal, and M.~Smid. Computing Maximum Independent Set on Outerstring
+  Graphs and Their Relatives.
+  \href{https://arxiv.org/abs/1903.07024v2}{arXiv:1903.07024v2}.
+\bibitem{chang} Y.~Chang. Hardness of RNA Folding Problem with Four Symbols.
+  \emph{CPM}, 2016. \href{https://doi.org/10.4230/LIPIcs.CPM.2016.13}{DOI}.
+\bibitem{cf} Codeforces. Yet Another Segments Subset.
+  \href{https://codeforces.com/contest/1399/problem/F}{Problem 1399F}, 2020.
+\bibitem{fischer} N.~Fischer. The Hyperclique Hypothesis is False.
+  \href{https://arxiv.org/abs/2611.03880v1}{arXiv:2611.03880v1}, 2026.
+\bibitem{jin} C.~Jin, J.~Park, B.~Saha, and Y.~Xu.
+  Deterministic Monotone Min-Plus Product and Convolution.
+  \href{https://arxiv.org/abs/2605.07150v2}{arXiv:2605.07150v2}, 2026.
+\bibitem{nash2026} N.~Nash. A New Simple Algorithm for Computing Maximum
+  Weight Induced Forests in Circle Graphs. \emph{JGAA}, 30(1):323--338, 2026.
+  \href{https://jgaa.info/index.php/jgaa/article/download/3137/3044}{Journal article}.
+\bibitem{nashgregg} N.~Nash and D.~Gregg. An Output Sensitive Algorithm for
+  Computing a Maximum Independent Set of a Circle Graph.
+  \emph{Inf. Process. Lett.}, 110(16):630--634, 2010.
+  \href{https://doi.org/10.1016/j.ipl.2010.05.016}{DOI}.
+\bibitem{wz} V.~Vassilevska Williams and O.~Zamir.
+  The \(k\)-Clique Hypothesis is Dead, for Good.
+  \href{https://arxiv.org/abs/2611.09764v1}{arXiv:2611.09764v1}, 2026.
+\end{thebibliography}
+\end{document}

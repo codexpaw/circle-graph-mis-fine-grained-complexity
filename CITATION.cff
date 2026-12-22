@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Cite the versioned paper and its Lean artifact as follows."
+title: "From Directed Fixed-Length Cycles to Independent Set in Circle Graphs"
+type: software
+version: "1.0.0"
+date-released: 2026-12-23
+authors:
+  - name: "Circle Graph MIS Research Project"
+repository-code: "https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity"
+url: "https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity"
+keywords:
+  - circle graphs
+  - interval overlap graphs
+  - maximum independent set
+  - directed k-Cycle
+  - DAG reachability
+  - fine-grained complexity
+  - formal verification
+  - Lean 4
+  - Codeforces 1399F
+preferred-citation:
+  type: unpublished
+  title: "From Directed Fixed-Length Cycles to Independent Set in Circle Graphs"
+  authors:
+    - name: "Circle Graph MIS Research Project"
+  year: 2026
+  notes: "Research preprint; accompanying Lean 4 and Python artifact, version 1.0.0."
+  url: "https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity"
