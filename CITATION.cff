@@ -3,6 +3,8 @@ message: "Cite the versioned paper and its Lean artifact as follows."
 title: "From Directed Fixed-Length Cycles to Independent Set in Circle Graphs"
 type: software
 version: "1.0.1"
+date-released: 2026-12-22
+doi: "10.5281/zenodo.25541346"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25540503"
@@ -28,8 +30,9 @@ preferred-citation:
     - name: "Circle Graph MIS Research Project"
   year: 2026
   version: "1.0.1"
+  doi: "10.5281/zenodo.25541346"
   notes: "Research preprint with accompanying Lean 4 and Python artifact."
-  url: "https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity/blob/main/paper.pdf"
+  url: "https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity/releases/tag/v1.0.1"
 references:
   - type: software
     title: "From Directed Fixed-Length Cycles to Independent Set in Circle Graphs"
