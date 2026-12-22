@@ -2,7 +2,7 @@
 
 **[Read the English paper (PDF)](paper.pdf)** · [LaTeX source](paper.tex) · [Lean 4 results](lean_proof/CF1399F/Top.lean) · [Cite this work](CITATION.cff)
 
-[![DOI v1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25540504.svg)](https://doi.org/10.5281/zenodo.25540504) · [GitHub release v1.0.0](https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity/releases/tag/v1.0.0)
+[![Project DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25540503.svg)](https://doi.org/10.5281/zenodo.25540503) · [Original v1.0.0 archive](https://doi.org/10.5281/zenodo.25540504)
 
 Research artifact for **maximum independent set in circle graphs**, also called the maximum noncrossing chord subset problem. The distinct-endpoint model is the one underlying [Codeforces 1399F, *Yet Another Segments Subset*](https://codeforces.com/contest/1399/problem/F).
 
@@ -40,7 +40,9 @@ The audited theorems use `propext`, `Classical.choice`, and `Quot.sound`. The pa
 
 有向无环图的任意一对指定点可达，当且仅当构造圆图的最大独立集比给定锚弦集恰好多 1。可从该独立集恢复原图的路径。线性规模归约把有向定长环判定的条件下界转到 **CF1399F／Yet Another Segments Subset／最大不相交线段子集** 的一般圆图模型。整数端点构造、路径见证、规模和锚弦交叉度已用 Lean 4 核验。
 
-## Cite the archived version
+## Citation
+
+Current manuscript revision: **v1.0.1**. The [project DOI](https://doi.org/10.5281/zenodo.25540503) resolves to the latest archived version. The original version is cited as:
 
 Circle Graph MIS Research Project. (2026). *From Directed Fixed-Length Cycles to Independent Set in Circle Graphs* (v1.0.0). Zenodo. [DOI 10.5281/zenodo.25540504](https://doi.org/10.5281/zenodo.25540504).
 
