@@ -8,7 +8,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "version": "1.0.1",
-  "description": "<p>A linear-size gap-one reduction from ordered DAG reachability to unweighted circle-graph maximum independent set, verified end to end on integer endpoints in Lean 4. Colored rounds give a conditional lower bound under the directed fixed-length cycle hypothesis. The English preprint is CC BY 4.0; the accompanying Lean/Python code is MIT. See LICENSES.md.</p>",
+  "description": "<p><strong>Reduction time and space:</strong> O(n+m+q) word-RAM operations and words for an ordered DAG with n vertices, m edges, and q reachability queries. <strong>Exact circle-graph maximum independent set:</strong> standard interval DP uses O(N^2) time and O(N^2) space for N chords with distinct endpoints; the paper proves a conditional near-quadratic time lower bound, ruling out O(N^(2-epsilon)) under the directed k-Cycle Hypothesis. Lean 4 verifies the linear-size gap-one construction and witnesses. Related problem: Codeforces 1399F, Yet Another Segments Subset. Code MIT; preprint CC BY 4.0.</p>",
   "license": "cc-by-4.0",
   "keywords": [
     "circle graphs",

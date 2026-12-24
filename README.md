@@ -4,6 +4,8 @@
 
 [![DOI v1.0.1](https://zenodo.org/badge/DOI/10.5281/zenodo.25541346.svg)](https://doi.org/10.5281/zenodo.25541346) · [GitHub release v1.0.1](https://github.com/codexpaw/circle-graph-mis-fine-grained-complexity/releases/tag/v1.0.1) · [All archived versions](https://doi.org/10.5281/zenodo.25540503)
 
+**Complexity:** the ordered DAG reduction takes O(n+m+q) time and space. Standard exact interval DP for N chords with distinct endpoints uses O(N²) time and O(N²) space; the paper gives a conditional near-quadratic time lower bound under the directed k-Cycle Hypothesis.
+
 Research artifact for **maximum independent set in circle graphs**, also called the maximum noncrossing chord subset problem. The distinct-endpoint model is the one underlying [Codeforces 1399F, *Yet Another Segments Subset*](https://codeforces.com/contest/1399/problem/F).
 
 An ordered DAG with (n) vertices, (m) edges and (q) reachability queries becomes an unweighted circle graph with (2n+m+8q) chords and an independent set of (n+2q) anchors. The optimum exceeds the anchor count by exactly one if and only if a query is reachable. A maximum set in a positive instance gives an original path. A port-split variant supplies a maximal independent set; each anchor crosses at most five nonanchors, and each nonanchor crosses at most two anchors.
